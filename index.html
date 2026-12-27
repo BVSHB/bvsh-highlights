@@ -3,23 +3,229 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BVSH Highlights — Personal Motorsport Recap Tool</title>
+  <title>BVSH Highlights Desktop — Motorsport Recap &amp; Creator Publishing Studio</title>
+  <meta name="description" content="BVSH Highlights Desktop is a Windows creator studio for editing F1 26 league race highlights, generating broadcast graphics, and publishing to TikTok and YouTube with official OAuth 2.0 APIs." />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #03122a; color: #e8f1fb; max-width: 760px; margin: 0 auto; padding: 48px 24px; line-height: 1.6; }
-    h1 { color: #00aff0; margin-bottom: 8px; }
-    a { color: #00aff0; }
-    .card { background: #082046; border: 1px solid #00aff055; border-radius: 12px; padding: 24px; margin-top: 24px; }
+    :root {
+      --bg: #020b1a;
+      --surface: #061731;
+      --surface-2: #0a2042;
+      --border: rgba(0, 175, 240, 0.22);
+      --cyan: #00aff0;
+      --blue: #1868db;
+      --text: #eef4fc;
+      --muted: #93aacb;
+      --ok: #2dd4bf;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: radial-gradient(circle at 20% 0%, #082450 0%, #020b1a 46%); color: var(--text); line-height: 1.6; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); background: rgba(2, 11, 26, 0.85); border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .nav { display: flex; justify-content: space-between; align-items: center; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 16px; color: #fff; }
+    .brand img { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--border); }
+    .nav-links { display: flex; gap: 22px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 68px 0 42px; text-align: center; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--cyan); background: rgba(0, 175, 240, 0.12); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; }
+    h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.1; margin: 18px auto 14px; max-width: 860px; letter-spacing: -0.5px; }
+    .hero p { font-size: 17px; color: var(--muted); max-width: 720px; margin: 0 auto 28px; }
+    .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 13px 24px; border-radius: 10px; font-weight: 700; font-size: 14.5px; }
+    .btn-primary { background: linear-gradient(90deg, var(--blue), var(--cyan)); color: #fff; }
+    .btn-ghost { border: 1px solid var(--border); color: var(--text); background: rgba(255,255,255,0.03); }
+    .btn:hover { text-decoration: none; filter: brightness(1.08); }
+
+    .hero-shot { margin-top: 42px; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65); background: var(--surface); }
+    .hero-shot img { display: block; width: 100%; height: auto; }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-title { font-size: 30px; margin: 0 0 8px; }
+    .section-sub { color: var(--muted); margin: 0 0 30px; max-width: 700px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .tag { display: inline-block; font-family: Consolas, monospace; font-size: 11.5px; color: var(--ok); background: rgba(45, 212, 191, 0.1); border: 1px solid rgba(45, 212, 191, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+
+    .step-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .step-num { font-family: Consolas, monospace; font-weight: 800; color: var(--cyan); font-size: 13px; }
+    .step h4 { margin: 6px 0; font-size: 15.5px; }
+    .step p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .sample-img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; margin-top: 12px; }
+
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    .spec-table td { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .spec-table td:first-child { color: var(--muted); width: 220px; }
+
+    footer { border-top: 1px solid rgba(255,255,255,0.08); padding: 34px 0 46px; color: var(--muted); font-size: 13.5px; }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .foot-links { display: flex; gap: 20px; }
   </style>
 </head>
 <body>
-  <h1>BVSH Highlights</h1>
-  <p>Personal desktop tool used exclusively by its owner to edit and upload motorsport simulation league race highlight videos.</p>
-  <div class="card">
-    <p><strong>Usage:</strong> Single-user local desktop application. No third-party accounts, no public sign-ups, no external data collection.</p>
-    <p>
-      <a href="./terms.html">Terms of Service</a> &nbsp;•&nbsp;
-      <a href="./privacy.html">Privacy Policy</a>
-    </p>
-  </div>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <img src="./assets/app_icon.jpg" alt="BVSH Highlights Desktop icon" />
+        <span>BVSH Highlights Desktop</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#tiktok">TikTok Integration</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#requirements">Desktop App</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="pill">Windows Desktop Creator Studio • v1.0</span>
+      <h1>Broadcast-Grade F1 26 Race Recaps, Built for Creators.</h1>
+      <p>BVSH Highlights Desktop is a local Windows application that turns recorded FFC League F1 26 races into TV-style 16:9 YouTube highlights and 9:16 TikTok/Reels videos — complete with a dedicated creator review UI, official OAuth 2.0 Login Kit sign-in, and full Content Posting API publishing controls.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#tiktok">Explore TikTok API Workflow</a>
+        <a class="btn btn-ghost" href="https://www.youtube.com/@bvshhh" target="_blank" rel="noopener">View Creator Channel</a>
+      </div>
+      <div class="hero-shot">
+        <img src="./assets/desktop_studio.png" alt="BVSH Highlights Desktop TikTok Creator Studio interface" />
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">Everything a League Creator Needs</h2>
+      <p class="section-sub">Engineered for authentic motorsport storytelling — original in-game audio, verified HUD telemetry only, and transparent publishing controls.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>TikTok Creator Studio UI</h3>
+          <p>Dedicated desktop interface with live 9:16 vertical video preview, caption editor with character counter, creator profile display, privacy selector, and interaction toggles.</p>
+        </div>
+        <div class="card">
+          <h3>TV-Style Highlight Editing</h3>
+          <p>Preserves full Lap 1, qualifying best laps, close-following battles (&lt; 0.700s), overtakes, position changes, and incidents while cutting pause menus and slow Safety Car cruising.</p>
+        </div>
+        <div class="card">
+          <h3>2026 Team-Adaptive HUDs</h3>
+          <p>Automatically adapts broadcast overlays, solid MFD cover panels, and thumbnails to the POV driver's FFC League team logo and official 2026 color palette.</p>
+        </div>
+        <div class="card">
+          <h3>Dual-Format Exports</h3>
+          <p>Exports both 1920×1080 YouTube masters (compact right-side banners + custom thumbnails) and 1080×1920 vertical Reels/TikTok cuts with lights-out cold-open hooks.</p>
+        </div>
+        <div class="card">
+          <h3>Official API Publishing</h3>
+          <p>Publishes strictly through official OAuth 2.0 APIs (TikTok Login Kit &amp; Content Posting API v2, YouTube Data API v3) and optional Discord result webhooks.</p>
+        </div>
+        <div class="card">
+          <h3>100% Local &amp; Private</h3>
+          <p>All videos, credentials, and OAuth tokens stay on the creator's personal Windows PC. Zero external cloud servers, zero analytics tracking, zero third-party sign-ups.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tiktok">
+      <h2 class="section-title">Official TikTok Integration &amp; Scopes</h2>
+      <p class="section-sub">Every requested TikTok scope powers a visible, user-controlled step directly inside the standalone desktop interface.</p>
+
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="card">
+          <span class="tag">user.info.basic</span>
+          <h3>Login Kit Profile Display</h3>
+          <p>Fetches the signed-in creator's display name and avatar via <code>/v2/user/info/</code> so the user clearly sees which TikTok account is linked before posting, with a one-click Disconnect button.</p>
+        </div>
+        <div class="card">
+          <span class="tag">video.upload</span>
+          <h3>Draft Delivery to Inbox</h3>
+          <p>Transfers rendered 9:16 MP4 videos to the creator's TikTok Inbox drafts via <code>/v2/post/publish/inbox/video/init/</code> when the user selects <em>Send Draft to Inbox</em>.</p>
+        </div>
+        <div class="card">
+          <span class="tag">video.publish</span>
+          <h3>Direct Post with UX Controls</h3>
+          <p>Queries <code>creator_info</code> live to populate privacy options (never pre-selected), disables unsupported interactions, keeps Comment/Duet/Stitch unchecked by default, includes commercial disclosure and Music Usage Confirmation, and posts via <code>/v2/post/publish/video/init/</code>.</p>
+        </div>
+      </div>
+
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">STEP 01</div>
+          <h4>Connect with TikTok</h4>
+          <p>OAuth 2.0 Authorization Code + PKCE (S256) completes via localhost callback <code>127.0.0.1:53683/callback/</code>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">STEP 02</div>
+          <h4>Preview &amp; Select Clip</h4>
+          <p>Pick any rendered 9:16 MP4 from the local Video Library and scrub it inside the vertical preview bezel.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">STEP 03</div>
+          <h4>Configure Consent</h4>
+          <p>Write the caption, explicitly select a privacy level, optionally toggle interactions or commercial content disclosure.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">STEP 04</div>
+          <h4>Publish &amp; Track ID</h4>
+          <p>Chunked MP4 upload submits directly to TikTok and displays live processing status plus the returned <code>publish_id</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <h2 class="section-title">Sample Studio Outputs</h2>
+      <p class="section-sub">Real graphics generated locally by the BVSH Highlights Desktop studio pipeline.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>YouTube Thumbnail (16:9 Editorial)</h3>
+          <p>Generated automatically with verified qualifying and race finish data.</p>
+          <img class="sample-img" src="./assets/sample_thumbnail.jpg" alt="Sample Japanese GP YouTube thumbnail" />
+        </div>
+        <div class="card">
+          <h3>FFC League Classification Graphic</h3>
+          <p>Official-style timing classification with verified lap data and 2026 team emblems.</p>
+          <img class="sample-img" src="./assets/sample_classification.jpg" alt="Sample Barcelona GP race classification table" />
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <div class="card">
+        <h2 class="section-title" style="font-size: 24px;">Desktop Application Details</h2>
+        <p class="muted" style="color: var(--muted); margin-top: 0;">Single-user creator desktop software distributed for personal Windows workstations — no public accounts or commercial SaaS backend.</p>
+        <table class="spec-table">
+          <tr><td>Platform</td><td>Windows 10 / 11 (x64) — Standalone App Window Launcher (<code>launch_desktop.vbs</code>)</td></tr>
+          <tr><td>Runtime</td><td>Local Node.js 18+ backend + FFmpeg video engine</td></tr>
+          <tr><td>Authentication</td><td>OAuth 2.0 with PKCE (S256) stored locally on disk only</td></tr>
+          <tr><td>Data Collection</td><td>None — zero third-party servers, zero tracking, zero ads</td></tr>
+          <tr><td>Source &amp; Legal</td><td><a href="https://github.com/BVSHB/bvsh-highlights" target="_blank" rel="noopener">github.com/BVSHB/bvsh-highlights</a> • <a href="./terms.html">Terms of Service</a> • <a href="./privacy.html">Privacy Policy</a></td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <div>© 2026 BVSH Highlights Desktop — Personal Motorsport Creator Studio</div>
+      <div class="foot-links">
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="https://www.youtube.com/@bvshhh" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
